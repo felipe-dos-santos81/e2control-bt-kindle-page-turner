@@ -219,16 +219,17 @@ Read from the sources (both builds):
 - USB does not start first. In `app_start` it starts after the 3 s key check, the clock setup, the Bluetooth pre-init and `btstack_init()`. A hang or reset before that point gives exactly this picture: no USB, LED dark, no Bluetooth. The LED stays dark until the first advertising event, so a dark LED does not tell "off" from "stuck early".
 - The status line's VBAT readings on USB power were 4.06 V with the charge pin low (afternoon), then 4.60 V and 4.43 to 4.48 V with the charge pin high. A lithium cell does not read 4.4 to 4.6 V. One reading of it: at those moments the battery was not connected to the chip, and the chip ran from USB power alone. Not measured.
 
-## Back in again, and the 10 s build (2026-12-06)
+## A second, new unit, and the 10 s build (2026-12-06)
 
 Observed:
 
-- About 18:10: the E2 was on USB in normal mode (serial port, product ID `0x0411`). It had not been seen there since 2026-11-15, 20:41.
+- About 18:10: an E2 was on USB in normal mode (serial port, product ID `0x0411`). The owner said afterwards (19:05) that this was a new, second unit. The first unit has not started since 2026-11-15, 20:45; leaving it alone for three weeks did not bring it back.
+- So the second unit ran the vendor's stock firmware until 18:17. Its variant was not checked with `verify` before the write, because it was taken for the first unit. The flash tool accepted the image, so its boot area equals the `zoom-phone-tablet` image's.
 - 18:17: `make fw-write reboot=1` wrote the build of the current sources (image SHA-256 starting `893b657b5f38d24c`; the hold that forgets the pairing is about 10 s). 42 of 42 blocks differed, all were written and verified. The unit came back on USB in normal mode.
 
 Unknown:
 
-- When and why the unit started again.
+- Which stock variant the second unit held.
 - Whether the build works on the Kindle. The owner has not checked it yet.
 
 Read from the SDK sources and from the stock firmware's disassembly:
@@ -248,6 +249,29 @@ Observed:
 Unknown:
 
 - Whether Bluetooth works with USB started before it. The owner has not checked the Kindle yet.
+
+## Not starting, third time (2026-12-06, evening, open)
+
+Observed:
+
+- 18:28: the unit ran the build with the early USB start on USB power (`pa8=2096`, so the battery pin read 4.19 V; `pa1=3012`).
+- After that the owner unplugged it and moved the selector to Off. The owner then reported that it no longer works.
+- 18:53 and 18:55: no E2 on USB. At 18:55 the owner had it plugged in with the selector on Volume.
+- Tried by the owner without effect, with the cable in: next and previous pressed once each; next and previous held together while plugging in, and for 5 s after. 19:00: no E2 on USB, in neither mode.
+- Also tried without effect: cable out, selector to Off, 10 s wait, cable in with the selector still on Off. 19:11: no E2 on USB. So a start on USB power with the selector on Off does not bring it back either.
+
+Inferred:
+
+- The battery was not empty: it read 4.19 V less than half an hour earlier.
+- Three times out of three, on two units, the remote stopped starting right after the selector went to Off (first unit: 2026-11-10 and 2026-11-15; second unit: today).
+- So the cause is in the firmware or in how it meets this board, not in one worn unit.
+- The early USB start does not help here. So the unit is off or stuck before `app_start`, or USB itself does not come up.
+
+Unknown:
+
+- Whether the selector's Off position cuts the battery or is only a level on PA1.
+- Whether this firmware has ever started from a switch-on. Every start seen so far followed the updater's `reboot`, or happened with nobody watching.
+- Whether the Kindle checks of 2026-11-15 were made on battery or on USB power.
 
 ## Open questions for the device step
 

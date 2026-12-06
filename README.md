@@ -2,10 +2,10 @@
 
 Two things for the **HANLINYUE E2 Control** Bluetooth page turner (Jieli AC632N chip):
 
-1. **Own firmware** that makes the remote look like Amazon's Kindle Click, so a stock Kindle pairs with it. It worked on a Kindle Colorsoft on 2026-11-15. The test unit has twice stopped starting, the first time for five days (see [Status](#status-and-open-points)).
+1. **Own firmware** that makes the remote look like Amazon's Kindle Click, so a stock Kindle pairs with it. It worked on a Kindle Colorsoft on 2026-11-15, but **both test units stopped starting after they were switched off** (see [Status](#status-and-open-points)).
 2. **Reverse-engineering notes and tools** for the vendor firmware. The own firmware is built on them.
 
-> **Warning:** flashing this firmware can permanently damage the "E2 Control" device. There is no recovery tool. Use it at your own risk, and read [Before you flash](#before-you-flash) first.
+> **Warning: do not flash this firmware as it is.** Two "E2 Control" units stopped starting right after they were switched off with it, and there is no recovery tool. Flashing can permanently damage the device. Read [Status](#status-and-open-points) and [Before you flash](#before-you-flash).
 
 The data comes from probes of one unit and from the vendor's public download servers.
 
@@ -36,7 +36,7 @@ Clear the pairing on both sides. If only one side forgets, the other still holds
 2. On the remote, hold the third button for about 10 s, until the LED goes back to its slow flash. The remote forgets the pairing and advertises again. If the Kindle is connected, it goes to sleep after the first second of the hold; keep holding, then wake it.
 3. On the Kindle, pair again. It lists the remote as a "Kindle Click".
 
-Flashing keeps the pairing, so this is not needed after an update. The 10 s hold is on the test unit since 2026-12-06 but not yet checked there.
+Flashing keeps the pairing, so this is not needed after an update. The 10 s hold is not checked on a unit.
 
 ### Download
 
@@ -44,7 +44,7 @@ Each [release](https://github.com/felipe-dos-santos81/e2control-bt-kindle-page-t
 
 ### Before you flash
 
-- There is no recovery tool for this unit. A firmware that is written correctly but does not start locks you out. The test unit has stopped starting twice, the first time for five days. The cause is unknown.
+- There is no recovery tool for this unit. A firmware that is written correctly but does not start locks you out. Both test units stopped starting after they were switched off with this firmware. The first one came back once, five days later, and has now been dead for three weeks. The cause is unknown.
 - Flash only an AC632N image built on your unit's own image. An image for another chip can make the device unusable. The vendor's Kindle builds for other models are AC636N images. `e2boot.py flash` refuses an image whose boot area differs from the device's.
 - The updater cannot read flash, so there is no dump. Before the first write, find your variant with `e2boot.py verify` and keep that image. Pairing data and settings are not saved.
 - Go through the "Before flashing" checklist in [`fw/README.md`](fw/README.md).
@@ -71,9 +71,9 @@ To go back to the stock firmware, flash your unit's vendor image the same way.
 
 ### Status and open points
 
-Checked on the unit (2026-11-15): pairing, page turns, sleep, brightness mode, and the update path from the own firmware. The unit holds the current sources since 2026-12-06; it starts and answers on USB. Not checked there: Bluetooth with that build, and the changes made after 2026-11-15, among them the third button read as a click-only key and the 10 s hold.
+Checked on the first unit (2026-11-15): pairing, page turns, sleep, brightness mode, and the update path from the own firmware. Never seen: a start of this firmware from a switch-on. Every start that was watched followed the updater's reboot.
 
-- **The unit has twice stopped starting.** It showed no USB device, no LED and no Bluetooth from 2026-11-10 to 2026-11-15, and again from the evening of 2026-11-15. It came back by itself both times; on 2026-12-06 it was on USB again. Both times the side selector had been moved or the remote switched off. The cause is unknown; [`docs/update-path.md`](docs/update-path.md) has the record. While it lasts, the only other way in is the chip ROM's USB download mode, which needs a forced-download tool.
+- **The firmware does not survive a switch-off.** Three times out of three, on two units, the remote stopped starting right after the selector went to Off: no USB device, no LED, no Bluetooth; buttons and re-plugging do nothing. The first unit came back once by itself after five days (2026-11-10 to 2026-11-15), stopped again that evening and has not started since. The second unit, new, stopped on 2026-12-06, half an hour after its first flash. The cause is unknown; [`docs/update-path.md`](docs/update-path.md) has the record. The only other way in is the chip ROM's USB download mode, which needs a forced-download tool.
 - **USB starts early.** Since 2026-12-06 the firmware starts USB right after the clock setup, before Bluetooth, so a hang in the Bluetooth start can still be rescued over USB. A unit that is off, or stuck before the app starts, still cannot.
 - **Power-off and wake-up.** Untested. The firmware never switches the unit off, so the battery drains while it is on.
 - **Battery level.** The Kindle is told a fixed 88 %.

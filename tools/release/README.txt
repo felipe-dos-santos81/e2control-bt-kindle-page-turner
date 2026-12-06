@@ -70,8 +70,9 @@ Known limits
   is on. Switching it off and waking it up are untested.
 - The Kindle is told a fixed battery level of 88 %.
 - The side selector does nothing.
-- The test unit has twice stopped starting after it was switched off.
-  It came back by itself both times, the first time five days later.
+- Both test units stopped starting right after they were switched off
+  with this firmware. One came back once, five days later, and then
+  stopped again for good. Do not flash this firmware as it is.
   The cause is unknown.
 
 Licence
