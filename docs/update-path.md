@@ -219,6 +219,36 @@ Read from the sources (both builds):
 - USB does not start first. In `app_start` it starts after the 3 s key check, the clock setup, the Bluetooth pre-init and `btstack_init()`. A hang or reset before that point gives exactly this picture: no USB, LED dark, no Bluetooth. The LED stays dark until the first advertising event, so a dark LED does not tell "off" from "stuck early".
 - The status line's VBAT readings on USB power were 4.06 V with the charge pin low (afternoon), then 4.60 V and 4.43 to 4.48 V with the charge pin high. A lithium cell does not read 4.4 to 4.6 V. One reading of it: at those moments the battery was not connected to the chip, and the chip ran from USB power alone. Not measured.
 
+## Back in again, and the 10 s build (2026-12-06)
+
+Observed:
+
+- About 18:10: the E2 was on USB in normal mode (serial port, product ID `0x0411`). It had not been seen there since 2026-11-15, 20:41.
+- 18:17: `make fw-write reboot=1` wrote the build of the current sources (image SHA-256 starting `893b657b5f38d24c`; the hold that forgets the pairing is about 10 s). 42 of 42 blocks differed, all were written and verified. The unit came back on USB in normal mode.
+
+Unknown:
+
+- When and why the unit started again.
+- Whether the build works on the Kindle. The owner has not checked it yet.
+
+Read from the SDK sources and from the stock firmware's disassembly:
+
+- The stock firmware calls `usb_start()` after `btstack_init()` (`fw/README.md`, "USB update entry"). So do the SDK examples `trans_data`, `ftms` and `dongle`. One SDK example starts it early: `apps/hid/examples/standard_keyboard` calls `usb_start()` right after `clk_set`, before `bt_pll_para` and `btstack_init()`.
+- An earlier start covers only a hang inside `app_start`, not a unit that is off or stuck in the SDK's board start.
+
+## USB started early (2026-12-06)
+
+The owner decided to start USB earlier. `app_start` now runs: clock setup, `e2_update_usb_start()`, the 3 s key check, the Bluetooth start.
+
+Observed:
+
+- 18:28: `make fw-write reboot=1` wrote that build (image SHA-256 starting `13641e43b500084d`). 36 of 42 blocks differed, all were written and verified.
+- The unit came back on USB in normal mode. Status line: `vbat=447 pa8=2096 pa1=3012 usb=1 pb6=0 up=9`, and 30 s later `up=39`. So the app runs and does not restart.
+
+Unknown:
+
+- Whether Bluetooth works with USB started before it. The owner has not checked the Kindle yet.
+
 ## Open questions for the device step
 
 - What the unit holds in the one differing block, and whether anything needs it.

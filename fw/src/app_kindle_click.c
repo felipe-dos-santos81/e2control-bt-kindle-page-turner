@@ -196,10 +196,12 @@ static void set_soft_poweroff(void)
 
 static void app_start(void)
 {
-    e2_update_boot_keys();          /* keys 1 + 2 held at power-on: update mode, before BLE starts */
     log_info("kindle click, BLE only");
     clk_set("sys", BT_NORMAL_HZ);
     bt_pll_para(TCFG_CLOCK_OSC_HZ, clk_get("sys"), 0, 0);
+    e2_update_usb_start();          /* USB CDC for the update command, right after the clock setup: a hang in what
+                                     * follows must not lock the unit out (stock starts USB after btstack_init) */
+    e2_update_boot_keys();          /* keys 1 + 2 held at power-on: update mode, before BLE starts */
 
     kc_send_reset();
     kc_ble_config.report_map_size = kc_report_map_len;
@@ -208,7 +210,6 @@ static void app_start(void)
     btstack_init();
 
     sys_key_event_enable();
-    e2_update_usb_start();          /* USB CDC for the update command, at the same point as stock */
     e2_power_init(set_soft_poweroff);
 }
 

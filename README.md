@@ -2,7 +2,7 @@
 
 Two things for the **HANLINYUE E2 Control** Bluetooth page turner (Jieli AC632N chip):
 
-1. **Own firmware** that makes the remote look like Amazon's Kindle Click, so a stock Kindle pairs with it. It worked on a Kindle Colorsoft on 2026-11-15; the test unit has since stopped starting (see [Status](#status-and-open-points)).
+1. **Own firmware** that makes the remote look like Amazon's Kindle Click, so a stock Kindle pairs with it. It worked on a Kindle Colorsoft on 2026-11-15. The test unit has twice stopped starting, the first time for five days (see [Status](#status-and-open-points)).
 2. **Reverse-engineering notes and tools** for the vendor firmware. The own firmware is built on them.
 
 > **Warning:** flashing this firmware can permanently damage the "E2 Control" device. There is no recovery tool. Use it at your own risk, and read [Before you flash](#before-you-flash) first.
@@ -36,7 +36,7 @@ Clear the pairing on both sides. If only one side forgets, the other still holds
 2. On the remote, hold the third button for about 10 s, until the LED goes back to its slow flash. The remote forgets the pairing and advertises again. If the Kindle is connected, it goes to sleep after the first second of the hold; keep holding, then wake it.
 3. On the Kindle, pair again. It lists the remote as a "Kindle Click".
 
-Flashing keeps the pairing, so this is not needed after an update. The 10 s hold is not yet checked on the unit.
+Flashing keeps the pairing, so this is not needed after an update. The 10 s hold is on the test unit since 2026-12-06 but not yet checked there.
 
 ### Download
 
@@ -71,10 +71,10 @@ To go back to the stock firmware, flash your unit's vendor image the same way.
 
 ### Status and open points
 
-Checked on the unit (2026-11-15): pairing, page turns, sleep, brightness mode, and the update path from the own firmware. Not checked: the changes made after that, among them the third button read as a click-only key and the 10 s hold.
+Checked on the unit (2026-11-15): pairing, page turns, sleep, brightness mode, and the update path from the own firmware. The unit holds the current sources since 2026-12-06; it starts and answers on USB. Not checked there: Bluetooth with that build, and the changes made after 2026-11-15, among them the third button read as a click-only key and the 10 s hold.
 
-- **The unit does not start.** Since the evening of 2026-11-15 it shows no USB device, no LED and no Bluetooth. The same happened on 2026-11-10, and it came back by itself five days later. Both times the side selector had been moved or the remote switched off. The cause is unknown; [`docs/update-path.md`](docs/update-path.md) has the record. The only other way in is the chip ROM's USB download mode, which needs a forced-download tool.
-- **USB starts late.** The firmware starts USB after the Bluetooth stack, so a start that hangs earlier cannot be rescued over USB. To be moved to the very start.
+- **The unit has twice stopped starting.** It showed no USB device, no LED and no Bluetooth from 2026-11-10 to 2026-11-15, and again from the evening of 2026-11-15. It came back by itself both times; on 2026-12-06 it was on USB again. Both times the side selector had been moved or the remote switched off. The cause is unknown; [`docs/update-path.md`](docs/update-path.md) has the record. While it lasts, the only other way in is the chip ROM's USB download mode, which needs a forced-download tool.
+- **USB starts early.** Since 2026-12-06 the firmware starts USB right after the clock setup, before Bluetooth, so a hang in the Bluetooth start can still be rescued over USB. A unit that is off, or stuck before the app starts, still cannot.
 - **Power-off and wake-up.** Untested. The firmware never switches the unit off, so the battery drains while it is on.
 - **Battery level.** The Kindle is told a fixed 88 %.
 - **Board pins.** They come from the stock firmware's tables (`fw/patches/0005-e2-board.patch`). The keys, the LED and the USB-power sense behave as expected; the wake-up pins and the side selector are untested.

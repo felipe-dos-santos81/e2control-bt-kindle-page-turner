@@ -78,7 +78,7 @@ switch on a second, unguarded power-off).
 ## USB update entry
 
 The vendor updater can only reflash the E2 if the running app takes it into the boot area's USB HID updater
-(`uboot.boot`, kept unchanged by `jlimg.py pack`). This firmware keeps that entry. On the device (2026-11-10): the `JUMPBOOT` command worked from this firmware three times (2026-11-10 and twice on 2026-11-15); the key entry is untested.
+(`uboot.boot`, kept unchanged by `jlimg.py pack`). This firmware keeps that entry. On the device (2026-11-10): the `JUMPBOOT` command worked from this firmware every time it was used (2026-11-10, 2026-11-15, and twice on 2026-12-06, the second time with USB started early); the key entry is untested.
 Addresses are in the zoom-phone-tablet `app.bin` (load `0x1E00120`), Ghidra project `ghidra/project/E2`.
 
 **With the E2 board config the key entry is compiled in** (keys 1 and 2 held for 3 s at start). With the SDK's demo config it was not, because PA0 was the debug UART TX.
@@ -164,13 +164,14 @@ What is built (`patches/0004-usb-update-entry.patch`, `src/e2_update.c`, `src/kc
   defaults (CDC endpoints 0x83 interrupt / 0x04 out / 0x84 in), `TCFG_OTG_USB_DEV_EN 0` as stock, and the key pins
   `TCFG_E2_UPDATE_KEY1_PORT IO_PORTB_07`, `TCFG_E2_UPDATE_KEY2_PORT IO_PORTA_00` (stock keys 1 and 2). The board Makefile
   gets the two new sources.
-- `e2_update_usb_start()`, called in `app_start` right after `btstack_init()` and `sys_key_event_enable()`, the same place as
-  stock: SDK `usb_start()` (CDC device on USB0), then `cdc_set_wakeup_handler(cdc_rx)` in place of the SDK's echo demo.
+- `e2_update_usb_start()`, called in `app_start` right after the clock setup, before the key check and the Bluetooth start,
+  so that a hang in those cannot lock the unit out. (Stock calls `usb_start` later, after `btstack_init()` and
+  `sys_key_event_enable()`.) It runs SDK `usb_start()` (CDC device on USB0), then `cdc_set_wakeup_handler(cdc_rx)` in place of the SDK's echo demo.
   `cdc_rx` (USB interrupt) feeds each byte to `kc_update_cmd_feed` and calls `e2_update_enter()` on a match.
 - `kc_update_cmd_feed`: true when the 8 bytes `JUMPBOOT` have arrived contiguously anywhere in the stream, also across
   packets (stock: `strstr(packet, "JUMPBOOT")` per packet). One byte of state. Host-tested (`test_update_cmd`).
 - `e2_update_enter()`: `memcpy(0x800, "ubootZst", 8)`, `hw_mmu_disable()`, `cpu_reset()` (= `p33_soft_reset`).
-- `e2_update_boot_keys()` (first call in `app_start`, before BLE): sets both key pins to pull-up input, and if both read low
+- `e2_update_boot_keys()` (called in `app_start` right after the USB start, before BLE): sets both key pins to pull-up input, and if both read low
   for 3000 ms without a break, `e2_update_enter()`. Compiled in only when both pins are set and neither is the UART0 TX pin.
 - Power-off policy and wake-up sources: see "Power" below.
 

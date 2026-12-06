@@ -71,8 +71,8 @@ Known limits
 - The Kindle is told a fixed battery level of 88 %.
 - The side selector does nothing.
 - The test unit has twice stopped starting after it was switched off.
-  The first time it came back by itself five days later. The cause is
-  unknown.
+  It came back by itself both times, the first time five days later.
+  The cause is unknown.
 
 Licence
 -------
