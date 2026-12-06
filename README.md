@@ -1,6 +1,6 @@
 # E2 Control page turner: Kindle firmware and reverse engineering
 
-Two things for the **HANLINYUE E2 Control** Bluetooth page turner (Jieli AC632N chip):
+Two things for the **HANLINYUE E2 Control** Bluetooth page turner (Jieli AC632N chip, the QFN20 part AC6323A):
 
 1. **Own firmware** that makes the remote look like Amazon's Kindle Click, so a stock Kindle pairs with it. It worked on a Kindle Colorsoft on 2026-11-15, but **both test units stopped starting after they were switched off** (see [Status](#status-and-open-points)).
 2. **Reverse-engineering notes and tools** for the vendor firmware. The own firmware is built on them.
@@ -73,7 +73,7 @@ To go back to the stock firmware, flash your unit's vendor image the same way.
 
 Checked on the first unit (2026-11-15): pairing, page turns, sleep, brightness mode, and the update path from the own firmware. Never seen: a start of this firmware from a switch-on. Every start that was watched followed the updater's reboot.
 
-- **The firmware does not survive a switch-off.** Three times out of three, on two units, the remote stopped starting right after the selector went to Off: no USB device, no LED, no Bluetooth; buttons and re-plugging do nothing. The first unit came back once by itself after five days (2026-11-10 to 2026-11-15), stopped again that evening and has not started since. The second unit, new, stopped on 2026-12-06, half an hour after its first flash. The cause is unknown; [`docs/update-path.md`](docs/update-path.md) has the record. The only other way in is the chip ROM's USB download mode, which needs a forced-download tool.
+- **The firmware does not survive a switch-off.** Three times out of three, on two units, the remote stopped starting right after the selector went to Off: no USB device on a Mac or a Linux host; buttons and re-plugging do nothing. On the second unit, with its battery disconnected, the LED blinks red about three times at each plug-in, so the chip runs for a few seconds and then stops. The first unit came back once by itself after five days (2026-11-10 to 2026-11-15), stopped again that evening and has not started since. The second unit, new, stopped on 2026-12-06, half an hour after its first flash. The cause is unknown; [`docs/update-path.md`](docs/update-path.md) has the record. The only other way in is the chip ROM's USB download mode, which needs a forced-download tool; the board has `DM` and `DP` test pads for it. One is ordered (2026-12-06), and the first write with it will be the vendor image.
 - **USB starts early.** Since 2026-12-06 the firmware starts USB right after the clock setup, before Bluetooth, so a hang in the Bluetooth start can still be rescued over USB. A unit that is off, or stuck before the app starts, still cannot.
 - **Power-off and wake-up.** Untested. The firmware never switches the unit off, so the battery drains while it is on.
 - **Battery level.** The Kindle is told a fixed 88 %.
@@ -91,7 +91,7 @@ Checked on the first unit (2026-11-15): pairing, page turns, sleep, brightness m
 
 | | Value |
 |---|---|
-| Chip | Zhuhai Jieli **AC632N** (from the firmware header) |
+| Chip | Zhuhai Jieli **AC632N** (from the firmware header); the package is QFN20, so the part is **AC6323A** ([datasheet](docs/datasheet/AC6323A_Datasheet_V1.3.pdf)) |
 | USB, normal mode | `4c4a:4155` "USB Composite Device", CDC-ACM serial only (`/dev/cu.usbmodem*`) |
 | USB, update mode | same ID, one vendor HID interface (usage page `0xFF00`), no serial port |
 | USB serial protocol | JSON at 460800 baud: `{"o":"get","t":"model"}` → `{"o":"getresult","t":"model","v":"JL_BT"}`. Fields: `model`, `firmware` (`V0.04`), `mac`, `battery`. The first command after the port opens is sometimes dropped. |
@@ -204,7 +204,7 @@ Ghidra misses the click handlers' jump table (`tbb` at `0x1E05D2A`) and the gest
 | `sdk/` | Two reference files from the Jieli SDK. |
 | `firmware/` | Vendor manifests and hashes. The images are not committed. |
 | `docs/` | Designs, plans, and the device record. `docs/datasheet/` holds the chip's datasheet (AC6323A, the QFN20 part of the AC632N family), copied from the Jieli SDK. |
-| `extracted/`, `ghidra/project/`, `fw/sdk/`, `fw/out/`, `dist/` | Generated. Not committed. `make clean` removes all but `fw/sdk/`. |
+| `extracted/`, `ghidra/project/`, `fw/sdk/`, `fw/out/`, `dist/` | Generated. Not committed. `make clean` removes all but `fw/sdk/` and the image copies `fw/out/unit-*.bin`. |
 
 ## Resources
 

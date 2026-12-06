@@ -280,6 +280,8 @@ Observed (second unit):
 - The owner lifted the battery's red wire from `B+` and plugged the cable into the Mac. 19:21 and 19:24: no E2 on USB. A watch that logged every USB change from 19:24:34 to 19:26:14 saw none.
 - The owner saw the LED blink red about three times. When it blinks and what follows are not known yet.
 - The owner then plugged the unit into a Linux host. The kernel log there shows no new USB line at all (no device, no failed enumeration), and `lsusb` lists no `4c4a` device.
+- The LED is red, the same single LED the stock firmware uses, and it blinks about three times on every plug-in.
+- 19:43: the owner tried again on the Linux host (the two-key entry had been asked for: next and previous held while plugging in). No USB line in its kernel log in the 20 minutes before, and no `4c4a` device.
 
 Inferred:
 
@@ -327,6 +329,13 @@ Inferred:
 
 - The LED blinks seen at plug-in mean the chip is awake and runs code for those seconds.
 - The status line's `vbat` readings on USB power (4.43 to 4.60 V on the first unit, 4.47 V on the second) are at or above the chip's absolute maximum. Our build has the SDK's charge control off (`TCFG_CHARGE_ENABLE` disabled). Whether the stock firmware gives the same reading is unknown, so this is a lead, not a cause.
+
+## Plan: forced download (2026-12-06)
+
+- The owner ordered a "JieLi JL Forced Download Tool" (a USB dongle that sends the ROM's key on D+ and D-). Work on the units resumes when it arrives.
+- First write, once a unit is in the ROM's download mode: the vendor's stock image, not the own firmware.
+- Not known yet: which host tool works with this chip. Jieli's downloader is a Windows program; `jl-uboot-tool` and `hlyflash` are untested on BD19.
+- Until then the second unit stays open, with the battery's red wire lifted from `B+` and taped.
 
 ## Open questions for the device step
 
