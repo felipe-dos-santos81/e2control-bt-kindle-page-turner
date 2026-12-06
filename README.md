@@ -203,7 +203,7 @@ Ghidra misses the click handlers' jump table (`tbb` at `0x1E05D2A`) and the gest
 | `ghidra/scripts/` | `SetupE2` (memory map, labels), `Reanalyze` (analysis to a fixed point), `ExportE2` (pseudo-C), `DisasmAt`, `DumpErrors`, `Xrefs`. |
 | `sdk/` | Two reference files from the Jieli SDK. |
 | `firmware/` | Vendor manifests and hashes. The images are not committed. |
-| `docs/` | Designs, plans, and the device record. |
+| `docs/` | Designs, plans, and the device record. `docs/datasheet/` holds the chip's datasheet (AC6323A, the QFN20 part of the AC632N family), copied from the Jieli SDK. |
 | `extracted/`, `ghidra/project/`, `fw/sdk/`, `fw/out/`, `dist/` | Generated. Not committed. `make clean` removes all but `fw/sdk/`. |
 
 ## Resources
@@ -216,4 +216,4 @@ Ghidra misses the click handlers' jump table (`tbb` at `0x1E05D2A`) and the gest
 
 ## License
 
-The project's own code is under the [MIT License](LICENSE). Parts from others keep their licenses: `ghidra/JieLi` is a fork of quarkslab/ghidra-jieli (Apache 2.0, [`ghidra/JieLi/LICENSE`](ghidra/JieLi/LICENSE)); `sdk/` holds two files from Jieli's SDK (Apache 2.0); a built `app.bin` contains code from that SDK. The vendor's firmware images are not included and remain the property of their rights holders. This project is not affiliated with Amazon, HANLINYUE or Jieli.
+The project's own code is under the [MIT License](LICENSE). Parts from others keep their licenses: `ghidra/JieLi` is a fork of quarkslab/ghidra-jieli (Apache 2.0, [`ghidra/JieLi/LICENSE`](ghidra/JieLi/LICENSE)); `sdk/` and `docs/datasheet/` hold files from Jieli's SDK (Apache 2.0); a built `app.bin` contains code from that SDK. The vendor's firmware images are not included and remain the property of their rights holders. This project is not affiliated with Amazon, HANLINYUE or Jieli.

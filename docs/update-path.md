@@ -273,6 +273,61 @@ Unknown:
 - Whether this firmware has ever started from a switch-on. Every start seen so far followed the updater's `reboot`, or happened with nobody watching.
 - Whether the Kindle checks of 2026-11-15 were made on battery or on USB power.
 
+## Power cut and a second host (2026-12-06, 19:20 to 19:30)
+
+Observed (second unit):
+
+- The owner lifted the battery's red wire from `B+` and plugged the cable into the Mac. 19:21 and 19:24: no E2 on USB. A watch that logged every USB change from 19:24:34 to 19:26:14 saw none.
+- The owner saw the LED blink red about three times. When it blinks and what follows are not known yet.
+- The owner then plugged the unit into a Linux host. The kernel log there shows no new USB line at all (no device, no failed enumeration), and `lsusb` lists no `4c4a` device.
+
+Inferred:
+
+- A power-on reset on USB power does not start the unit. So the lockout is not a state that the battery keeps alive.
+- The chip does not touch the USB lines: a host that logs failed enumerations saw nothing.
+
+Unknown:
+
+- What the red blinks are: the chip running for a moment, or the charge indicator with no battery connected.
+
+## The board, from the owner's photos (2026-12-06)
+
+Observed (second unit, case open):
+
+- Battery: one cell marked `KM502030 3.7V 250mAh 0.925Wh 2025.11.17`, with a small protection board under tape. Its red and black wires are soldered to the pads `B+` and `B-` at the end of the board. There is no plug.
+- The `B+` trace runs to a group of parts next to the pads: Q1, Q2 (three-pin transistors), D2 (diode), R13, R14, R16.
+- The selector is a slide switch (SW1) next to the USB-C socket, with small resistors (R5 to R8) beside it and thin traces leading away.
+- Two round test pads marked `DM` and `DP` sit next to the chip (U1, Jieli logo; Y1 is its crystal).
+- U3, a small five-pin part, sits near R1 (marked `100`) and R2 (marked `202`).
+
+Inferred:
+
+- The selector only makes a level for the chip to read. It is not in the battery's path, so Off does not cut the power. This agrees with the stock firmware, which watches the selector and has PA1 in its wake-up table.
+- So the battery powers the chip at all times. No cable, button or selector move gives the chip a power-on reset while the battery holds charge.
+- That fits the first unit's first lockout: 250 mAh in five days is about 2 mA, the draw of a chip that is awake. It came back when the battery was empty and USB power gave it a fresh start. Not measured.
+
+Unknown:
+
+- What state the chip is in while it does not start (awake and stuck, or powered down with wake-up not working).
+- What Q1, Q2 and U3 are.
+
+## The chip's documents (2026-12-06)
+
+The SDK clone holds the vendor's documents in `fw/sdk/doc/datasheet/AC632N/`: one datasheet and reference schematic per package, and the AC632N user manual (100 pages). The datasheet of this board's part is copied to [`docs/datasheet/AC6323A_Datasheet_V1.3.pdf`](datasheet/AC6323A_Datasheet_V1.3.pdf).
+
+Observed:
+
+- The chip on the board has 20 pads (five per side), so it is the QFN20 part, **AC6323A**. Its pin list holds exactly the pins the firmware uses: PA0, PA1, PA2, PA7, PA8, PB5, PB6, PB7, USB0DP, USB0DM.
+- Datasheet: the chip has its own lithium charger (5 V on `LDOIN`, battery on `VBAT`, 4.2 V, 20 to 200 mA). Absolute maximum on `VBAT`: 4.5 V.
+- Datasheet and reference schematic: PA9 (pin 5, pulled up) is the default long-press reset pin. A low level held for 4 s resets the chip. Software can switch that off; our board init does (`gpio_longpress_pin0_reset_config(IO_PORTA_09, 0, 0)`).
+- Reference schematic, "test points for updates": a USB update needs `USB0DM`, `USB0DP`, `VBAT` and `GND`. The E2's `DM` and `DP` pads are those points.
+- User manual, chapter 17: the PWM LED module cannot run in soft power-off.
+
+Inferred:
+
+- The LED blinks seen at plug-in mean the chip is awake and runs code for those seconds.
+- The status line's `vbat` readings on USB power (4.43 to 4.60 V on the first unit, 4.47 V on the second) are at or above the chip's absolute maximum. Our build has the SDK's charge control off (`TCFG_CHARGE_ENABLE` disabled). Whether the stock firmware gives the same reading is unknown, so this is a lead, not a cause.
+
 ## Open questions for the device step
 
 - What the unit holds in the one differing block, and whether anything needs it.
